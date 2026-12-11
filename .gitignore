@@ -1,0 +1,23 @@
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+!*.example.tfvars
+build/
+
+# node / python
+node_modules/
+dist/
+__pycache__/
+.venv/
+.python_packages/
+.pytest_cache/
+
+# local config & secrets
+.env
+.env.*
+local.settings.json
+frontend/public/config.json

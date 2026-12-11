@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photocard Binder</title>
+  </head>
+  <body>
+    <header>
+      <h1>✨ Photocard Binder</h1>
+      <div>
+        <span id="who"></span>
+        <button id="sign-in" hidden>Sign in with Microsoft</button>
+        <button id="sign-out" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <p id="message" role="status"></p>
+
+    <main id="app" hidden>
+      <form id="add">
+        <input name="group" placeholder="Group" maxlength="60" required />
+        <input name="member" placeholder="Member" maxlength="60" required />
+        <input name="album" placeholder="Album / era (optional)" maxlength="60" />
+        <select name="status">
+          <option value="have">I have it</option>
+          <option value="wanted">Wishlist</option>
+          <option value="trade">For trade</option>
+        </select>
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+        <button>Add card</button>
+      </form>
+
+      <nav id="filters">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="have">Have</button>
+        <button data-filter="wanted">Wishlist</button>
+        <button data-filter="trade">Trade</button>
+        <input id="search" type="search" placeholder="Search group or member" />
+      </nav>
+
+      <section id="cards"></section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

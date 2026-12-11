@@ -1,0 +1,7 @@
+{
+  "tenantId": "",
+  "spaClientId": "",
+  "apiScope": "api://<api-client-id>/access_as_user",
+  "apiUrl": "https://<function-app>.azurewebsites.net/api",
+  "gaMeasurementId": "G-XXXXXXXXXX"
+}
