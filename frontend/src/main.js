@@ -73,6 +73,17 @@ function render() {
       (filter === "all" || c.status === filter) && `${c.group} ${c.member}`.toLowerCase().includes(query),
   );
   $("#cards").replaceChildren(...visible.map(cardNode));
+  updateCounts();
+}
+
+// Show how many cards each filter contains, e.g. "Have (3)".
+function updateCounts() {
+  document.querySelectorAll("#filters button").forEach((button) => {
+    const key = button.dataset.filter;
+    const count = key === "all" ? cards.length : cards.filter((c) => c.status === key).length;
+    button.dataset.label ??= button.textContent;
+    button.textContent = `${button.dataset.label} (${count})`;
+  });
 }
 
 async function load() {
