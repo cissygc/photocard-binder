@@ -1,4 +1,4 @@
-# One-time stack, applied locally by the owner (local state).
+# One-time stack, applied by the owner, not by the pipeline.
 # It creates what the pipeline itself needs: remote state, OIDC trust and the
 # Entra app registrations (a CI identity cannot create those in a university tenant).
 terraform {
@@ -8,6 +8,14 @@ terraform {
     azurerm = { source = "hashicorp/azurerm", version = "~> 4.0" }
     azuread = { source = "hashicorp/azuread", version = "~> 3.0" }
     random  = { source = "hashicorp/random", version = "~> 3.6" }
+  }
+  # Remote state. The very first apply uses a local override, see README.
+  backend "azurerm" {
+    resource_group_name = "rg-photocards-ops"
+    container_name      = "tfstate"
+    key                 = "bootstrap.tfstate"
+    use_azuread_auth    = true
+    # storage_account_name is passed with -backend-config
   }
 }
 

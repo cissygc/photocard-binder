@@ -77,10 +77,10 @@ flowchart LR
 frontend/          Vite front end (MSAL sign-in, GA4)
 api/               Azure Functions API and tests
 lambda/thumbnail/  AWS Lambda function
-infra/budgets/     5 USD budget alerts (applied first)
-infra/bootstrap/   Remote state, OIDC trust, Entra app registrations
-infra/azure/       Azure stack
-infra/aws/         AWS stack
+infra/azure/       Azure application stack (run by the pipeline)
+infra/aws/         AWS application stack (run by the pipeline)
+infra/budgets/     Prerequisite: 5 USD budget alerts on both clouds
+infra/bootstrap/   Prerequisite: state storage, OIDC trust, Entra app registrations
 scripts/           Lambda packaging and application deployment
 .github/workflows/ Pull request checks + plan, deploy on merge
 ```
@@ -90,10 +90,24 @@ scripts/           Lambda packaging and application deployment
 Requirements: Terraform ≥ 1.10, Azure CLI, AWS CLI, GitHub CLI, Python 3, Node 22.
 
 1. `az login` and `aws login --region eu-north-1`.
-2. **Budgets:** in `infra/budgets`, create `terraform.tfvars` with `azure_subscription_id` and
-   `alert_email`, then `terraform init && terraform apply`.
-3. **Bootstrap:** in `infra/bootstrap`, create `terraform.tfvars` with `azure_subscription_id` and
-   `github_subject_prefix`, then `terraform init && terraform apply`.
+2. The state storage does not exist yet, so the first apply of `infra/budgets` and `infra/bootstrap`
+   uses local state. In **both** folders:
+
+   ```bash
+   echo 'terraform { backend "local" {} }' > backend_override.tf
+   ```
+
+   In `infra/budgets`, create `terraform.tfvars` with `azure_subscription_id` and `alert_email`,
+   then `terraform init && terraform apply`.
+3. In `infra/bootstrap`, create `terraform.tfvars` with `azure_subscription_id` and
+   `github_subject_prefix`, then `terraform init && terraform apply`. Afterwards move both states
+   to the new storage account, in **both** folders:
+
+   ```bash
+   rm backend_override.tf
+   terraform init -migrate-state -backend-config="storage_account_name=<TFSTATE_STORAGE_ACCOUNT>"
+   ```
+
 4. Save each entry of the `github_variables` output as a GitHub repository variable, and add
    `GA_MEASUREMENT_ID`.
 5. Push to `main`. The *Deploy* workflow applies `infra/azure`, then `infra/aws`, then deploys the
@@ -106,8 +120,13 @@ for both stacks; merging to `main` deploys.
 
 ### Tear down
 
-`terraform destroy` in this order: `infra/aws`, `infra/azure`, `infra/bootstrap` (empty the state
-bucket first), `infra/budgets`.
+1. `terraform destroy` in `infra/aws`, then `infra/azure` (they need `scripts/build_lambda.sh` to
+   have run, and the same variables and `-backend-config` as the deploy workflow).
+2. Move the `infra/bootstrap` and `infra/budgets` states back to local, because step 3 deletes the
+   storage that holds them. In both folders:
+   `echo 'terraform { backend "local" {} }' > backend_override.tf && terraform init -migrate-state`
+3. Empty the AWS state bucket (all object versions), then `terraform destroy` in `infra/bootstrap`
+   and `infra/budgets`.
 
 ## Created by hand
 
@@ -117,8 +136,15 @@ bucket first), `infra/budgets`.
 | Google Analytics 4 property and web data stream | One-off setup outside the two clouds |
 | GitHub repository and its variables | Needed before the pipeline can run |
 
-The `budgets` and `bootstrap` stacks are Terraform too, but they are applied locally with local
-state, because they create the remote state itself and the pipeline's own permissions.
+Azure also creates one resource by itself: the *Application Insights Smart Detection* action group,
+added automatically alongside Application Insights.
+
+## State
+
+All four stacks keep their state remotely: `infra/azure`, `infra/budgets` and `infra/bootstrap` in a
+private Azure storage container, `infra/aws` in a private, versioned S3 bucket. `budgets` and
+`bootstrap` are applied by the owner rather than by the pipeline, because they create the state
+storage and the pipeline's own permissions; they are the only stacks that cover both clouds.
 
 ## Cost
 

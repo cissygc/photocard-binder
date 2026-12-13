@@ -21,3 +21,6 @@ __pycache__/
 .env.*
 local.settings.json
 frontend/public/config.json
+
+# temporary local-backend override used for first deploy / teardown
+*_override.tf

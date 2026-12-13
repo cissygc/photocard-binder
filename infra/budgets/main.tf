@@ -1,9 +1,17 @@
-# Applied once, by hand, before any other resource exists (local state).
+# Applied once by the owner, before any other resource exists.
 terraform {
   required_version = ">= 1.10"
   required_providers {
     aws     = { source = "hashicorp/aws", version = "~> 6.0" }
     azurerm = { source = "hashicorp/azurerm", version = "~> 4.0" }
+  }
+  # Remote state. The very first apply uses a local override, see README.
+  backend "azurerm" {
+    resource_group_name = "rg-photocards-ops"
+    container_name      = "tfstate"
+    key                 = "budgets.tfstate"
+    use_azuread_auth    = true
+    # storage_account_name is passed with -backend-config
   }
 }
 
