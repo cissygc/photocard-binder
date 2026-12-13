@@ -94,7 +94,7 @@ Requirements: Terraform ≥ 1.10, Azure CLI, AWS CLI, GitHub CLI, Python 3, Node
    uses local state. In **both** folders:
 
    ```bash
-   echo 'terraform { backend "local" {} }' > backend_override.tf
+   printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
    ```
 
    In `infra/budgets`, create `terraform.tfvars` with `azure_subscription_id` and `alert_email`,
@@ -124,7 +124,7 @@ for both stacks; merging to `main` deploys.
    have run, and the same variables and `-backend-config` as the deploy workflow).
 2. Move the `infra/bootstrap` and `infra/budgets` states back to local, because step 3 deletes the
    storage that holds them. In both folders:
-   `echo 'terraform { backend "local" {} }' > backend_override.tf && terraform init -migrate-state`
+   `printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf && terraform init -migrate-state`
 3. Empty the AWS state bucket (all object versions), then `terraform destroy` in `infra/bootstrap`
    and `infra/budgets`.
 
