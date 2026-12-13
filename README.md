@@ -4,7 +4,7 @@ A multi-cloud web app for collectors of fan photocards. Sign in with your Micros
 upload a photo of a card, and keep track of what you **have**, what you **want** and what is
 **for trade**.
 
-**Demo video:** _TODO: add link_
+**Demo video:** https://youtu.be/Qk3ETsLLLds
 
 ## Architecture
 
@@ -156,7 +156,15 @@ storage and the pipeline's own permissions; they are the only stacks that cover 
 | AWS Secrets Manager (1 secret) | about 0.40 USD |
 | **Total** | **under 1 USD** |
 
-**Actual cost:** _TODO: add screenshots of Azure Cost Management and AWS Billing_
+**Actual cost** (screenshots taken on 13 December 2026): 0.00 USD on both clouds.
+
+Azure, subscription overview:
+
+![Azure cost: 0.00 USD](docs/cost-azure.png)
+
+AWS Cost Explorer, 1 to 13 December 2026:
+
+![AWS cost: 0.00 USD](docs/cost-aws.png)
 
 ## Contributions
 
